@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Checker - wbtl.app</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23ff6b6b'/><stop offset='100%25' stop-color='%23ee5a5a'/></linearGradient></defs><rect width='32' height='32' rx='6' fill='url(%23g)'/><path d='M4.5 16s5-10 11.5-10 11.5 10 11.5 10-5 10-11.5 10S4.5 16 4.5 16z' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='16' cy='16' r='3.5' stroke='white' stroke-width='2' fill='none'/></svg>">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f7;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --border: #d2d2d7;
+      --toggle-bg: #e5e5e5;
+      --toggle-knob: #ffffff;
+      --tool-gradient-start: #ff6b6b;
+      --tool-gradient-end: #ee5a5a;
+      --success: #34c759;
+      --warning: #ff9500;
+      --danger: #ff3b30;
+      --card-bg: #ffffff;
+      --card-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #000000;
+        --bg-secondary: #1c1c1e;
+        --text: #f5f5f7;
+        --text-secondary: #98989d;
+        --accent: #2997ff;
+        --accent-hover: #40a9ff;
+        --border: #38383a;
+        --toggle-bg: #3a3a3c;
+        --toggle-knob: #ffffff;
+        --card-bg: #1c1c1e;
+        --card-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      }
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --bg-secondary: #1c1c1e;
+      --text: #f5f5f7;
+      --text-secondary: #98989d;
+      --accent: #2997ff;
+      --accent-hover: #40a9ff;
+      --border: #38383a;
+      --toggle-bg: #3a3a3c;
+      --toggle-knob: #ffffff;
+      --card-bg: #1c1c1e;
+      --card-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f7;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --border: #d2d2d7;
+      --toggle-bg: #e5e5e5;
+      --toggle-knob: #ffffff;
+      --card-bg: #ffffff;
+      --card-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+    }
+
+    .tool-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .tool-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .back-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .theme-toggle svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--text-secondary);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--toggle-bg);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: var(--toggle-knob);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+
+    [data-theme="dark"] .toggle-switch::after,
+    :root:not([data-theme="light"]) .toggle-switch::after {
+      transform: translateX(20px);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .toggle-switch::after {
+        transform: translateX(0);
+      }
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .content {
+      width: 100%;
+    }
+
+    /* Privacy Score Card */
+    .score-card {
+      background: linear-gradient(135deg, var(--tool-gradient-start), var(--tool-gradient-end));
+      border-radius: 16px;
+      padding: 2rem;
+      color: white;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .score-title {
+      font-size: 1rem;
+      opacity: 0.9;
+      margin-bottom: 0.5rem;
+    }
+
+    .score-value {
+      font-size: 4rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .score-label {
+      font-size: 1.25rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .score-description {
+      font-size: 0.9rem;
+      opacity: 0.85;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Sections */
+    .sections {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s ease;
+    }
+
+    .section-header:hover {
+      background: var(--bg-secondary);
+    }
+
+    .section-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .section-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-secondary);
+    }
+
+    .section-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-secondary);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .section-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .section-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+    }
+
+    .section-chevron {
+      width: 20px;
+      height: 20px;
+      stroke: var(--text-secondary);
+      fill: none;
+      stroke-width: 2;
+      transition: transform 0.2s ease;
+    }
+
+    .section.open .section-chevron {
+      transform: rotate(180deg);
+    }
+
+    .section-content {
+      display: none;
+      padding: 0 1.5rem 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .section.open .section-content {
+      display: block;
+    }
+
+    .section-info {
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Data Items */
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .data-item {
+      padding: 1rem;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+    }
+
+    .data-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .data-value {
+      font-size: 0.95rem;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .data-value.mono {
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+      font-size: 0.85rem;
+    }
+
+    /* Indicators */
+    .indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .indicator.green { background: var(--success); }
+    .indicator.yellow { background: var(--warning); }
+    .indicator.red { background: var(--danger); }
+
+    /* Tags */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    /* Full width item */
+    .data-item.full-width {
+      grid-column: 1 / -1;
+    }
+
+    /* Font list */
+    .font-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .font-item {
+      font-size: 0.8rem;
+      padding: 0.25rem 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+    }
+
+    .font-item.detected {
+      background: rgba(52, 199, 89, 0.1);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* Canvas preview */
+    .canvas-preview {
+      margin-top: 0.5rem;
+      padding: 0.5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    @media (max-width: 640px) {
+      .tool-name {
+        font-size: 1.1rem;
+      }
+
+      .header-right {
+        gap: 1rem;
+      }
+
+      .back-link {
+        font-size: 0.8rem;
+      }
+
+      .score-value {
+        font-size: 3rem;
+      }
+
+      .data-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        justify-content: center;
+      }
+    }
+
+    /* Loading state */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem;
+      color: var(--text-secondary);
+    }
+
+    .loading-spinner {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 0.75rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="tool-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <div class="tool-name">Privacy Checker</div>
+    </div>
+    <div class="header-right">
+      <a href="https://wbtl.app" class="back-link">wbtl.app</a>
+      <div class="theme-toggle">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <div class="toggle-switch" onclick="toggleTheme()" role="button" tabindex="0" aria-label="Toggle dark mode"></div>
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="content">
+      <div id="loading" class="loading">
+        <div class="loading-spinner"></div>
+        Analyzing your browser...
+      </div>
+      <div id="results" style="display: none;">
+        <!-- Score Card -->
+        <div class="score-card">
+          <div class="score-title">Your Privacy Score</div>
+          <div class="score-value" id="privacy-score">--</div>
+          <div class="score-label" id="privacy-label">Calculating...</div>
+          <div class="score-description" id="privacy-description">
+            Analyzing browser fingerprint uniqueness and privacy exposure level.
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button class="btn" onclick="copyAllData()">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Copy All Data
+          </button>
+          <button class="btn" onclick="exportJSON()">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export JSON
+          </button>
+          <button class="btn" onclick="runAnalysis()">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            Re-analyze
+          </button>
+        </div>
+
+        <!-- Sections -->
+        <div class="sections" id="sections">
+          <!-- Sections will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Theme management
+    function getSystemTheme() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    function getStoredTheme() {
+      return localStorage.getItem('wbtl-theme');
+    }
+
+    function setTheme(theme) {
+      if (theme === 'system') {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.removeItem('wbtl-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('wbtl-theme', theme);
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const system = getSystemTheme();
+      if (!current) {
+        setTheme(system === 'dark' ? 'light' : 'dark');
+      } else {
+        if (current === system) {
+          setTheme(current === 'dark' ? 'light' : 'dark');
+        } else {
+          setTheme('system');
+        }
+      }
+    }
+
+    (function() {
+      const stored = getStoredTheme();
+      if (stored) {
+        setTheme(stored);
+      }
+    })();
+
+    document.querySelector('.toggle-switch').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleTheme();
+      }
+    });
+
+    // Privacy analysis data
+    let analysisData = {};
+
+    // Utility functions
+    function hash(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + char;
+        hash = hash & hash;
+      }
+      return Math.abs(hash).toString(16).padStart(8, '0');
+    }
+
+    function getIndicator(level) {
+      const colors = { good: 'green', moderate: 'yellow', bad: 'red' };
+      return `<span class="indicator ${colors[level] || 'yellow'}"></span>`;
+    }
+
+    // Section icons
+    const sectionIcons = {
+      browser: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+      screen: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+      hardware: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>',
+      webgl: '<svg viewBox="0 0 24 24"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/><polyline points="2 15.5 12 8.5 22 15.5"/><line x1="12" y1="2" x2="12" y2="8.5"/></svg>',
+      audio: '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+      media: '<svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>',
+      fonts: '<svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+      features: '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+      canvas: '<svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>',
+      timezone: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      fingerprint: '<svg viewBox="0 0 24 24"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 0 0 8 11a4 4 0 1 1 8 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0 0 15.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 0 0 4 11c0 2.478.349 4.873 1 7.136"/></svg>'
+    };
+
+    // Data collection functions
+    function getBrowserInfo() {
+      const ua = navigator.userAgent;
+      let browserName = 'Unknown';
+      let browserVersion = '';
+      let engine = 'Unknown';
+
+      if (ua.includes('Firefox/')) {
+        browserName = 'Firefox';
+        browserVersion = ua.match(/Firefox\/([\d.]+)/)?.[1] || '';
+        engine = 'Gecko';
+      } else if (ua.includes('Edg/')) {
+        browserName = 'Microsoft Edge';
+        browserVersion = ua.match(/Edg\/([\d.]+)/)?.[1] || '';
+        engine = 'Blink';
+      } else if (ua.includes('Chrome/')) {
+        browserName = 'Chrome';
+        browserVersion = ua.match(/Chrome\/([\d.]+)/)?.[1] || '';
+        engine = 'Blink';
+      } else if (ua.includes('Safari/') && !ua.includes('Chrome')) {
+        browserName = 'Safari';
+        browserVersion = ua.match(/Version\/([\d.]+)/)?.[1] || '';
+        engine = 'WebKit';
+      }
+
+      let platform = navigator.platform || 'Unknown';
+      if (navigator.userAgentData?.platform) {
+        platform = navigator.userAgentData.platform;
+      }
+
+      return {
+        userAgent: ua,
+        browserName,
+        browserVersion,
+        engine,
+        platform,
+        language: navigator.language,
+        languages: navigator.languages?.join(', ') || navigator.language,
+        doNotTrack: navigator.doNotTrack === '1' || navigator.doNotTrack === 'yes',
+        cookiesEnabled: navigator.cookieEnabled,
+        localStorageAvailable: (() => { try { localStorage.setItem('test', 'test'); localStorage.removeItem('test'); return true; } catch(e) { return false; } })(),
+        sessionStorageAvailable: (() => { try { sessionStorage.setItem('test', 'test'); sessionStorage.removeItem('test'); return true; } catch(e) { return false; } })()
+      };
+    }
+
+    function getScreenInfo() {
+      return {
+        width: screen.width,
+        height: screen.height,
+        availWidth: screen.availWidth,
+        availHeight: screen.availHeight,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+        devicePixelRatio: window.devicePixelRatio,
+        colorDepth: screen.colorDepth,
+        pixelDepth: screen.pixelDepth,
+        orientation: screen.orientation?.type || 'Unknown',
+        screenCount: window.screen?.isExtended !== undefined ? (window.screen.isExtended ? 'Multiple' : 'Single') : 'Unknown'
+      };
+    }
+
+    function getHardwareInfo() {
+      const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      return {
+        cpuCores: navigator.hardwareConcurrency || 'Unknown',
+        deviceMemory: navigator.deviceMemory ? `${navigator.deviceMemory} GB` : 'Not available',
+        touchSupport: 'ontouchstart' in window || navigator.maxTouchPoints > 0,
+        maxTouchPoints: navigator.maxTouchPoints || 0,
+        connectionType: connection?.effectiveType || 'Unknown',
+        connectionDownlink: connection?.downlink ? `${connection.downlink} Mbps` : 'Unknown',
+        connectionRtt: connection?.rtt ? `${connection.rtt} ms` : 'Unknown',
+        saveData: connection?.saveData || false
+      };
+    }
+
+    async function getBatteryInfo() {
+      if ('getBattery' in navigator) {
+        try {
+          const battery = await navigator.getBattery();
+          return {
+            available: true,
+            charging: battery.charging,
+            level: Math.round(battery.level * 100) + '%',
+            chargingTime: battery.chargingTime === Infinity ? 'N/A' : battery.chargingTime + 's',
+            dischargingTime: battery.dischargingTime === Infinity ? 'N/A' : battery.dischargingTime + 's'
+          };
+        } catch (e) {
+          return { available: false };
+        }
+      }
+      return { available: false };
+    }
+
+    function getWebGLInfo() {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+
+      if (!gl) {
+        return { supported: false };
+      }
+
+      let vendor = 'Unknown';
+      let renderer = 'Unknown';
+
+      const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+      if (debugInfo) {
+        vendor = gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL);
+        renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+      }
+
+      const extensions = gl.getSupportedExtensions() || [];
+
+      return {
+        supported: true,
+        version: gl.getParameter(gl.VERSION),
+        vendor,
+        renderer,
+        shadingLanguageVersion: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+        maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+        maxViewportDims: gl.getParameter(gl.MAX_VIEWPORT_DIMS)?.join(' x '),
+        extensionCount: extensions.length,
+        extensions: extensions.slice(0, 20)
+      };
+    }
+
+    function getAudioInfo() {
+      const audioContext = window.AudioContext || window.webkitAudioContext;
+      if (!audioContext) {
+        return { supported: false };
+      }
+
+      try {
+        const ctx = new audioContext();
+        const info = {
+          supported: true,
+          sampleRate: ctx.sampleRate,
+          maxChannelCount: ctx.destination.maxChannelCount,
+          audioWorkletSupported: 'audioWorklet' in ctx
+        };
+        ctx.close();
+        return info;
+      } catch (e) {
+        return { supported: false };
+      }
+    }
+
+    function getMediaInfo() {
+      const video = document.createElement('video');
+      const videoFormats = {
+        'MP4 (H.264)': 'video/mp4; codecs="avc1.42E01E"',
+        'WebM (VP8)': 'video/webm; codecs="vp8"',
+        'WebM (VP9)': 'video/webm; codecs="vp9"',
+        'Ogg (Theora)': 'video/ogg; codecs="theora"',
+        'AV1': 'video/mp4; codecs="av01.0.01M.08"'
+      };
+
+      const audio = document.createElement('audio');
+      const audioFormats = {
+        'MP3': 'audio/mpeg',
+        'AAC': 'audio/aac',
+        'OGG': 'audio/ogg; codecs="vorbis"',
+        'WAV': 'audio/wav',
+        'FLAC': 'audio/flac',
+        'WebM Audio': 'audio/webm; codecs="opus"'
+      };
+
+      const supportedVideo = [];
+      const supportedAudio = [];
+
+      for (const [name, type] of Object.entries(videoFormats)) {
+        if (video.canPlayType(type)) {
+          supportedVideo.push(name);
+        }
+      }
+
+      for (const [name, type] of Object.entries(audioFormats)) {
+        if (audio.canPlayType(type)) {
+          supportedAudio.push(name);
+        }
+      }
+
+      return {
+        videoFormats: supportedVideo,
+        audioFormats: supportedAudio
+      };
+    }
+
+    async function getMediaDevices() {
+      if (!navigator.mediaDevices?.enumerateDevices) {
+        return { available: false };
+      }
+
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        return {
+          available: true,
+          audioInputs: devices.filter(d => d.kind === 'audioinput').length,
+          audioOutputs: devices.filter(d => d.kind === 'audiooutput').length,
+          videoInputs: devices.filter(d => d.kind === 'videoinput').length
+        };
+      } catch (e) {
+        return { available: false };
+      }
+    }
+
+    function getFontInfo() {
+      const testFonts = [
+        'Arial', 'Arial Black', 'Arial Narrow', 'Calibri', 'Cambria', 'Century Gothic',
+        'Comic Sans MS', 'Consolas', 'Courier', 'Courier New', 'Georgia', 'Helvetica',
+        'Impact', 'Lucida Console', 'Lucida Sans Unicode', 'Microsoft Sans Serif',
+        'Monaco', 'Palatino Linotype', 'Segoe UI', 'Tahoma', 'Times', 'Times New Roman',
+        'Trebuchet MS', 'Verdana', 'Wingdings', 'Menlo', 'SF Pro', 'SF Mono',
+        'Roboto', 'Open Sans', 'Fira Code', 'Source Code Pro', 'Ubuntu', 'Lato'
+      ];
+
+      function isFontAvailable(fontName) {
+        const testString = 'mmmmmmmmmmlli';
+        const testSize = '72px';
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        ctx.font = testSize + ' monospace';
+        const baseWidth = ctx.measureText(testString).width;
+
+        ctx.font = testSize + ' "' + fontName + '", monospace';
+        const testWidth = ctx.measureText(testString).width;
+
+        return baseWidth !== testWidth;
+      }
+
+      const detected = testFonts.filter(font => isFontAvailable(font));
+      return {
+        tested: testFonts.length,
+        detected,
+        count: detected.length
+      };
+    }
+
+    function getFeatures() {
+      return {
+        webAssembly: typeof WebAssembly !== 'undefined',
+        serviceWorker: 'serviceWorker' in navigator,
+        webWorker: typeof Worker !== 'undefined',
+        indexedDB: 'indexedDB' in window,
+        webRTC: !!(window.RTCPeerConnection || window.mozRTCPeerConnection || window.webkitRTCPeerConnection),
+        geolocation: 'geolocation' in navigator,
+        notifications: 'Notification' in window,
+        clipboard: 'clipboard' in navigator,
+        webGL: !!document.createElement('canvas').getContext('webgl'),
+        webGL2: !!document.createElement('canvas').getContext('webgl2'),
+        webGPU: 'gpu' in navigator,
+        bluetooth: 'bluetooth' in navigator,
+        usb: 'usb' in navigator,
+        midi: 'requestMIDIAccess' in navigator,
+        gamepads: 'getGamepads' in navigator,
+        speechRecognition: 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window,
+        speechSynthesis: 'speechSynthesis' in window
+      };
+    }
+
+    function getCanvasFingerprint() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 200;
+      canvas.height = 50;
+      const ctx = canvas.getContext('2d');
+
+      ctx.textBaseline = 'top';
+      ctx.font = '14px Arial';
+      ctx.fillStyle = '#f60';
+      ctx.fillRect(0, 0, 200, 50);
+      ctx.fillStyle = '#069';
+      ctx.fillText('Browser Fingerprint Test', 2, 15);
+      ctx.fillStyle = 'rgba(102, 204, 0, 0.7)';
+      ctx.fillText('Browser Fingerprint Test', 4, 17);
+
+      const dataUrl = canvas.toDataURL();
+      return {
+        hash: hash(dataUrl),
+        dataUrl
+      };
+    }
+
+    function getTimezoneInfo() {
+      const now = new Date();
+      return {
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        timezoneOffset: now.getTimezoneOffset(),
+        locale: Intl.DateTimeFormat().resolvedOptions().locale,
+        dateFormat: new Intl.DateTimeFormat().format(now),
+        numberFormat: new Intl.NumberFormat().resolvedOptions().locale
+      };
+    }
+
+    function calculatePrivacyScore(data) {
+      let score = 100;
+      let uniqueFactors = 0;
+
+      // Deduct for uniquely identifying factors
+      if (data.webgl?.renderer && data.webgl.renderer !== 'Unknown') {
+        score -= 15;
+        uniqueFactors++;
+      }
+      if (data.fonts?.count > 20) {
+        score -= 10;
+        uniqueFactors++;
+      }
+      if (data.screen?.devicePixelRatio !== 1) {
+        score -= 5;
+        uniqueFactors++;
+      }
+      if (data.hardware?.cpuCores > 4) {
+        score -= 5;
+        uniqueFactors++;
+      }
+      if (data.browser?.doNotTrack === false) {
+        score -= 5;
+      }
+      if (data.features?.webRTC) {
+        score -= 10;
+        uniqueFactors++;
+      }
+      if (data.canvas?.hash) {
+        score -= 15;
+        uniqueFactors++;
+      }
+      if (data.audio?.supported) {
+        score -= 5;
+        uniqueFactors++;
+      }
+      if (data.screen?.screenCount === 'Multiple') {
+        score -= 5;
+        uniqueFactors++;
+      }
+
+      score = Math.max(0, score);
+
+      let label = 'Excellent';
+      let description = 'Your browser reveals minimal identifying information.';
+
+      if (score < 30) {
+        label = 'Poor';
+        description = 'Your browser is highly fingerprintable. Consider using privacy-focused browsers or extensions.';
+      } else if (score < 50) {
+        label = 'Fair';
+        description = 'Your browser reveals significant identifying information. Consider privacy hardening.';
+      } else if (score < 70) {
+        label = 'Moderate';
+        description = 'Your browser has some unique characteristics that could be used for tracking.';
+      } else if (score < 85) {
+        label = 'Good';
+        description = 'Your browser has reasonable privacy, but some identifying factors exist.';
+      }
+
+      return { score, label, description, uniqueFactors };
+    }
+
+    // Section rendering
+    function renderSection(id, title, icon, info, items) {
+      const itemCount = Object.keys(items).length;
+      return `
+        <div class="section" id="section-${id}">
+          <div class="section-header" onclick="toggleSection('${id}')">
+            <div class="section-header-left">
+              <div class="section-icon">${icon}</div>
+              <span class="section-title">${title}</span>
+              <span class="section-badge">${itemCount} items</span>
+            </div>
+            <svg class="section-chevron" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+          <div class="section-content">
+            <div class="section-info">${info}</div>
+            <div class="data-grid">
+              ${Object.entries(items).map(([label, item]) => {
+                const fullWidth = item.fullWidth ? 'full-width' : '';
+                const mono = item.mono ? 'mono' : '';
+                const indicator = item.indicator ? getIndicator(item.indicator) : '';
+                return `
+                  <div class="data-item ${fullWidth}">
+                    <div class="data-label">${indicator} ${label}</div>
+                    <div class="data-value ${mono}">${item.value}</div>
+                    ${item.tags ? `<div class="tags">${item.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
+                    ${item.fonts ? `<div class="font-list">${item.fonts.map(f => `<span class="font-item detected">${f}</span>`).join('')}</div>` : ''}
+                    ${item.canvas ? `<div class="canvas-preview"><img src="${item.canvas}" alt="Canvas fingerprint" height="50"></div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSection(id) {
+      const section = document.getElementById('section-' + id);
+      section.classList.toggle('open');
+    }
+
+    // Main analysis function
+    async function runAnalysis() {
+      document.getElementById('loading').style.display = 'flex';
+      document.getElementById('results').style.display = 'none';
+
+      // Collect all data
+      const browser = getBrowserInfo();
+      const screen = getScreenInfo();
+      const hardware = getHardwareInfo();
+      const battery = await getBatteryInfo();
+      const webgl = getWebGLInfo();
+      const audio = getAudioInfo();
+      const media = getMediaInfo();
+      const mediaDevices = await getMediaDevices();
+      const fonts = getFontInfo();
+      const features = getFeatures();
+      const canvas = getCanvasFingerprint();
+      const timezone = getTimezoneInfo();
+
+      analysisData = { browser, screen, hardware, battery, webgl, audio, media, mediaDevices, fonts, features, canvas, timezone };
+
+      // Calculate privacy score
+      const privacy = calculatePrivacyScore(analysisData);
+      analysisData.privacy = privacy;
+
+      // Update score display
+      document.getElementById('privacy-score').textContent = privacy.score;
+      document.getElementById('privacy-label').textContent = privacy.label;
+      document.getElementById('privacy-description').textContent = privacy.description;
+
+      // Build sections
+      const sections = [];
+
+      // Browser section
+      sections.push(renderSection('browser', 'Browser Information', sectionIcons.browser,
+        'Basic browser identification data that websites can access. Used to optimize content delivery but also for tracking.',
+        {
+          'User Agent': { value: browser.userAgent, mono: true, fullWidth: true },
+          'Browser': { value: `${browser.browserName} ${browser.browserVersion}` },
+          'Rendering Engine': { value: browser.engine },
+          'Platform / OS': { value: browser.platform },
+          'Primary Language': { value: browser.language },
+          'All Languages': { value: browser.languages },
+          'Do Not Track': { value: browser.doNotTrack ? 'Enabled' : 'Disabled', indicator: browser.doNotTrack ? 'good' : 'moderate' },
+          'Cookies': { value: browser.cookiesEnabled ? 'Enabled' : 'Disabled', indicator: browser.cookiesEnabled ? 'moderate' : 'good' },
+          'Local Storage': { value: browser.localStorageAvailable ? 'Available' : 'Not available' },
+          'Session Storage': { value: browser.sessionStorageAvailable ? 'Available' : 'Not available' }
+        }
+      ));
+
+      // Screen section
+      sections.push(renderSection('screen', 'Screen & Display', sectionIcons.screen,
+        'Screen characteristics that reveal your device type and setup. Uncommon resolutions can be identifying.',
+        {
+          'Screen Resolution': { value: `${screen.width} × ${screen.height} pixels` },
+          'Available Screen': { value: `${screen.availWidth} × ${screen.availHeight} pixels` },
+          'Viewport Size': { value: `${screen.viewportWidth} × ${screen.viewportHeight} pixels` },
+          'Device Pixel Ratio': { value: screen.devicePixelRatio, indicator: screen.devicePixelRatio !== 1 ? 'moderate' : 'good' },
+          'Color Depth': { value: `${screen.colorDepth} bits` },
+          'Pixel Depth': { value: `${screen.pixelDepth} bits` },
+          'Orientation': { value: screen.orientation },
+          'Multi-Monitor': { value: screen.screenCount, indicator: screen.screenCount === 'Multiple' ? 'moderate' : 'good' }
+        }
+      ));
+
+      // Hardware section
+      const hardwareItems = {
+        'CPU Cores': { value: hardware.cpuCores, indicator: hardware.cpuCores > 8 ? 'moderate' : 'good' },
+        'Device Memory': { value: hardware.deviceMemory },
+        'Touch Support': { value: hardware.touchSupport ? 'Yes' : 'No' },
+        'Max Touch Points': { value: hardware.maxTouchPoints },
+        'Connection Type': { value: hardware.connectionType },
+        'Downlink Speed': { value: hardware.connectionDownlink },
+        'Connection RTT': { value: hardware.connectionRtt },
+        'Data Saver': { value: hardware.saveData ? 'Enabled' : 'Disabled' }
+      };
+
+      if (battery.available) {
+        hardwareItems['Battery Status'] = { value: battery.charging ? 'Charging' : 'Discharging' };
+        hardwareItems['Battery Level'] = { value: battery.level };
+      }
+
+      sections.push(renderSection('hardware', 'Hardware', sectionIcons.hardware,
+        'Hardware specifications that create a unique device fingerprint. CPU cores and memory are especially identifying.',
+        hardwareItems
+      ));
+
+      // WebGL section
+      if (webgl.supported) {
+        sections.push(renderSection('webgl', 'WebGL & Graphics', sectionIcons.webgl,
+          'GPU information is one of the most identifying fingerprinting vectors. Your graphics card model is highly unique.',
+          {
+            'WebGL Version': { value: webgl.version },
+            'GPU Vendor': { value: webgl.vendor, indicator: webgl.vendor !== 'Unknown' ? 'bad' : 'good' },
+            'GPU Renderer': { value: webgl.renderer, mono: true, fullWidth: true, indicator: webgl.renderer !== 'Unknown' ? 'bad' : 'good' },
+            'Shading Language': { value: webgl.shadingLanguageVersion },
+            'Max Texture Size': { value: webgl.maxTextureSize + ' px' },
+            'Max Viewport': { value: webgl.maxViewportDims },
+            'Extensions': { value: `${webgl.extensionCount} supported`, tags: webgl.extensions.slice(0, 10) }
+          }
+        ));
+      }
+
+      // Audio section
+      if (audio.supported) {
+        sections.push(renderSection('audio', 'Audio', sectionIcons.audio,
+          'Audio processing characteristics can create a unique fingerprint based on how your device handles audio.',
+          {
+            'Sample Rate': { value: audio.sampleRate + ' Hz' },
+            'Max Channels': { value: audio.maxChannelCount },
+            'AudioWorklet': { value: audio.audioWorkletSupported ? 'Supported' : 'Not supported' }
+          }
+        ));
+      }
+
+      // Media section
+      const mediaItems = {
+        'Video Formats': { value: media.videoFormats.length + ' supported', tags: media.videoFormats },
+        'Audio Formats': { value: media.audioFormats.length + ' supported', tags: media.audioFormats }
+      };
+      if (mediaDevices.available) {
+        mediaItems['Microphones'] = { value: mediaDevices.audioInputs };
+        mediaItems['Speakers'] = { value: mediaDevices.audioOutputs };
+        mediaItems['Cameras'] = { value: mediaDevices.videoInputs };
+      }
+      sections.push(renderSection('media', 'Media', sectionIcons.media,
+        'Media capabilities and connected devices. The number and types of media devices can be identifying.',
+        mediaItems
+      ));
+
+      // Fonts section
+      sections.push(renderSection('fonts', 'Fonts', sectionIcons.fonts,
+        'Installed fonts are a major fingerprinting vector. The unique combination of fonts on your system is highly identifying.',
+        {
+          'Fonts Detected': { value: `${fonts.count} of ${fonts.tested} tested`, indicator: fonts.count > 20 ? 'bad' : fonts.count > 10 ? 'moderate' : 'good' },
+          'Installed Fonts': { value: '', fonts: fonts.detected, fullWidth: true }
+        }
+      ));
+
+      // Features section
+      sections.push(renderSection('features', 'JavaScript & Features', sectionIcons.features,
+        'Browser capabilities and APIs available. Each supported feature adds to your fingerprint uniqueness.',
+        {
+          'WebAssembly': { value: features.webAssembly ? 'Supported' : 'Not supported' },
+          'Service Worker': { value: features.serviceWorker ? 'Supported' : 'Not supported' },
+          'Web Worker': { value: features.webWorker ? 'Supported' : 'Not supported' },
+          'IndexedDB': { value: features.indexedDB ? 'Supported' : 'Not supported' },
+          'WebRTC': { value: features.webRTC ? 'Supported' : 'Not supported', indicator: features.webRTC ? 'bad' : 'good' },
+          'Geolocation API': { value: features.geolocation ? 'Available' : 'Not available' },
+          'Notifications API': { value: features.notifications ? 'Available' : 'Not available' },
+          'Clipboard API': { value: features.clipboard ? 'Available' : 'Not available' },
+          'WebGL': { value: features.webGL ? 'Supported' : 'Not supported' },
+          'WebGL2': { value: features.webGL2 ? 'Supported' : 'Not supported' },
+          'WebGPU': { value: features.webGPU ? 'Supported' : 'Not supported' },
+          'Bluetooth API': { value: features.bluetooth ? 'Available' : 'Not available' },
+          'USB API': { value: features.usb ? 'Available' : 'Not available' },
+          'MIDI API': { value: features.midi ? 'Available' : 'Not available' },
+          'Gamepads API': { value: features.gamepads ? 'Available' : 'Not available' },
+          'Speech Recognition': { value: features.speechRecognition ? 'Supported' : 'Not supported' },
+          'Speech Synthesis': { value: features.speechSynthesis ? 'Supported' : 'Not supported' }
+        }
+      ));
+
+      // Canvas section
+      sections.push(renderSection('canvas', 'Canvas Fingerprint', sectionIcons.canvas,
+        'Canvas fingerprinting creates a unique hash based on how your GPU/browser renders graphics. Very hard to prevent.',
+        {
+          'Canvas Hash': { value: canvas.hash, mono: true, indicator: 'bad' },
+          'Canvas Render': { value: 'Sample render used for fingerprinting:', canvas: canvas.dataUrl, fullWidth: true }
+        }
+      ));
+
+      // Timezone section
+      sections.push(renderSection('timezone', 'Timezone & Locale', sectionIcons.timezone,
+        'Time and locale settings reveal your geographic location and cultural preferences.',
+        {
+          'Timezone': { value: timezone.timezone },
+          'UTC Offset': { value: `${timezone.timezoneOffset >= 0 ? '-' : '+'}${Math.abs(timezone.timezoneOffset / 60)} hours` },
+          'Locale': { value: timezone.locale },
+          'Date Format Sample': { value: timezone.dateFormat },
+          'Number Format Locale': { value: timezone.numberFormat }
+        }
+      ));
+
+      // Fingerprint summary section
+      sections.push(renderSection('fingerprint', 'Fingerprint Summary', sectionIcons.fingerprint,
+        'A summary of your overall browser fingerprint uniqueness and privacy exposure.',
+        {
+          'Privacy Score': { value: `${privacy.score}/100 - ${privacy.label}`, indicator: privacy.score >= 70 ? 'good' : privacy.score >= 40 ? 'moderate' : 'bad' },
+          'Unique Factors': { value: privacy.uniqueFactors + ' identifying characteristics detected', indicator: privacy.uniqueFactors <= 3 ? 'good' : privacy.uniqueFactors <= 6 ? 'moderate' : 'bad' },
+          'Estimated Uniqueness': { value: privacy.score < 50 ? 'Top 1% most unique (highly trackable)' : privacy.score < 70 ? 'Top 10% (moderately trackable)' : 'Common browser profile', fullWidth: true }
+        }
+      ));
+
+      document.getElementById('sections').innerHTML = sections.join('');
+
+      // Open first section by default
+      document.getElementById('section-browser').classList.add('open');
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+    }
+
+    // Export functions
+    function copyAllData() {
+      const text = JSON.stringify(analysisData, null, 2);
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Privacy data copied to clipboard!');
+      }).catch(() => {
+        // Fallback
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        alert('Privacy data copied to clipboard!');
+      });
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(analysisData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'browser-privacy-analysis.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Run analysis on load
+    runAnalysis();
+  </script>
+</body>
+</html>
