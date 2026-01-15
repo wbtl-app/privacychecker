@@ -220,6 +220,111 @@
       margin-bottom: 0.5rem;
     }
 
+    .score-value .score-max {
+      font-size: 1.5rem;
+      opacity: 0.7;
+      font-weight: 500;
+    }
+
+    /* Score Breakdown */
+    .score-breakdown {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--card-shadow);
+    }
+
+    .score-breakdown-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .score-breakdown-title svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .deduction-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .deduction-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      border-left: 3px solid var(--danger);
+    }
+
+    .deduction-item.good {
+      border-left-color: var(--success);
+    }
+
+    .deduction-points {
+      font-weight: 700;
+      font-size: 0.9rem;
+      min-width: 50px;
+      color: var(--danger);
+    }
+
+    .deduction-item.good .deduction-points {
+      color: var(--success);
+    }
+
+    .deduction-content {
+      flex: 1;
+    }
+
+    .deduction-factor {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .deduction-tip {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .deduction-action {
+      font-size: 0.8rem;
+      color: var(--accent);
+      background: rgba(0, 113, 227, 0.1);
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    [data-theme="dark"] .deduction-action {
+      background: rgba(41, 151, 255, 0.15);
+    }
+
+    .no-deductions {
+      text-align: center;
+      padding: 2rem;
+      color: var(--success);
+    }
+
+    .no-deductions svg {
+      width: 48px;
+      height: 48px;
+      stroke: var(--success);
+      margin-bottom: 1rem;
+    }
+
     .score-label {
       font-size: 1.25rem;
       font-weight: 500;
@@ -588,6 +693,23 @@
             </svg>
             Re-analyze
           </button>
+        </div>
+
+        <!-- Score Breakdown -->
+        <div class="score-breakdown" id="score-breakdown">
+          <div class="score-breakdown-title">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            Score Breakdown & Recommendations
+          </div>
+          <div class="deduction-list" id="deduction-list">
+            <!-- Populated by JavaScript -->
+          </div>
         </div>
 
         <!-- Sections -->
@@ -976,42 +1098,96 @@
     function calculatePrivacyScore(data) {
       let score = 100;
       let uniqueFactors = 0;
+      const deductions = [];
 
-      // Deduct for uniquely identifying factors
-      if (data.webgl?.renderer && data.webgl.renderer !== 'Unknown') {
-        score -= 15;
-        uniqueFactors++;
-      }
-      if (data.fonts?.count > 20) {
-        score -= 10;
-        uniqueFactors++;
-      }
-      if (data.screen?.devicePixelRatio !== 1) {
-        score -= 5;
-        uniqueFactors++;
-      }
-      if (data.hardware?.cpuCores > 4) {
-        score -= 5;
-        uniqueFactors++;
-      }
-      if (data.browser?.doNotTrack === false) {
-        score -= 5;
-      }
-      if (data.features?.webRTC) {
-        score -= 10;
-        uniqueFactors++;
-      }
-      if (data.canvas?.hash) {
-        score -= 15;
-        uniqueFactors++;
-      }
-      if (data.audio?.supported) {
-        score -= 5;
-        uniqueFactors++;
-      }
-      if (data.screen?.screenCount === 'Multiple') {
-        score -= 5;
-        uniqueFactors++;
+      // Define all privacy factors with deductions and recommendations
+      const factors = [
+        {
+          id: 'webgl',
+          condition: data.webgl?.renderer && data.webgl.renderer !== 'Unknown',
+          points: 15,
+          name: 'WebGL/GPU Fingerprint',
+          tip: 'Your graphics card model is exposed and highly unique.',
+          action: 'Use Firefox with privacy.resistFingerprinting enabled, or install CanvasBlocker extension.'
+        },
+        {
+          id: 'canvas',
+          condition: data.canvas?.hash,
+          points: 15,
+          name: 'Canvas Fingerprint',
+          tip: 'Your browser generates a unique canvas rendering signature.',
+          action: 'Use Tor Browser, or install CanvasBlocker/Canvas Fingerprint Defender extension.'
+        },
+        {
+          id: 'fonts',
+          condition: data.fonts?.count > 20,
+          points: 10,
+          name: 'High Font Count (' + (data.fonts?.count || 0) + ' fonts)',
+          tip: 'The unique combination of installed fonts identifies your system.',
+          action: 'Use Firefox with privacy.resistFingerprinting, or limit custom font installations.'
+        },
+        {
+          id: 'webrtc',
+          condition: data.features?.webRTC,
+          points: 10,
+          name: 'WebRTC Enabled',
+          tip: 'WebRTC can leak your real IP address even through VPNs.',
+          action: 'Disable WebRTC in browser settings, or use uBlock Origin to block WebRTC leaks.'
+        },
+        {
+          id: 'dnt',
+          condition: data.browser?.doNotTrack === false,
+          points: 5,
+          name: 'Do Not Track Disabled',
+          tip: 'DNT signal is not being sent to websites.',
+          action: 'Enable "Do Not Track" in your browser\'s privacy settings.'
+        },
+        {
+          id: 'dpr',
+          condition: data.screen?.devicePixelRatio !== 1,
+          points: 5,
+          name: 'Non-Standard Display DPI (' + (data.screen?.devicePixelRatio || 1) + 'x)',
+          tip: 'Your screen\'s pixel ratio is uncommon and helps identify your device.',
+          action: 'Use browser zoom to normalize, or use Firefox with privacy.resistFingerprinting.'
+        },
+        {
+          id: 'cpu',
+          condition: data.hardware?.cpuCores > 4,
+          points: 5,
+          name: 'CPU Core Count Exposed (' + (data.hardware?.cpuCores || 0) + ' cores)',
+          tip: 'Your processor\'s core count helps narrow down your device type.',
+          action: 'Use Tor Browser or Firefox with privacy.resistFingerprinting to spoof this value.'
+        },
+        {
+          id: 'audio',
+          condition: data.audio?.supported,
+          points: 5,
+          name: 'Audio Fingerprinting',
+          tip: 'Audio processing creates a unique signature based on your hardware.',
+          action: 'Use Tor Browser or install an audio fingerprint blocking extension.'
+        },
+        {
+          id: 'screens',
+          condition: data.screen?.screenCount === 'Multiple',
+          points: 5,
+          name: 'Multiple Monitors Detected',
+          tip: 'Your multi-monitor setup is a distinguishing characteristic.',
+          action: 'Disconnect extra monitors when privacy is critical, or use browser isolation.'
+        }
+      ];
+
+      // Calculate deductions
+      for (const factor of factors) {
+        if (factor.condition) {
+          score -= factor.points;
+          uniqueFactors++;
+          deductions.push({
+            points: factor.points,
+            name: factor.name,
+            tip: factor.tip,
+            action: factor.action
+          });
+        }
       }
 
       score = Math.max(0, score);
@@ -1021,19 +1197,19 @@
 
       if (score < 30) {
         label = 'Poor';
-        description = 'Your browser is highly fingerprintable. Consider using privacy-focused browsers or extensions.';
+        description = 'Your browser is highly fingerprintable. Follow the recommendations below to improve your privacy.';
       } else if (score < 50) {
         label = 'Fair';
-        description = 'Your browser reveals significant identifying information. Consider privacy hardening.';
+        description = 'Your browser reveals significant identifying information. See specific fixes below.';
       } else if (score < 70) {
         label = 'Moderate';
-        description = 'Your browser has some unique characteristics that could be used for tracking.';
+        description = 'Your browser has some unique characteristics. Review the recommendations to reduce tracking.';
       } else if (score < 85) {
         label = 'Good';
-        description = 'Your browser has reasonable privacy, but some identifying factors exist.';
+        description = 'Your browser has reasonable privacy, but a few improvements are possible.';
       }
 
-      return { score, label, description, uniqueFactors };
+      return { score, label, description, uniqueFactors, deductions };
     }
 
     // Section rendering
@@ -1105,9 +1281,34 @@
       analysisData.privacy = privacy;
 
       // Update score display
-      document.getElementById('privacy-score').textContent = privacy.score;
+      document.getElementById('privacy-score').innerHTML = privacy.score + '<span class="score-max"> / 100</span>';
       document.getElementById('privacy-label').textContent = privacy.label;
       document.getElementById('privacy-description').textContent = privacy.description;
+
+      // Render score breakdown
+      const deductionList = document.getElementById('deduction-list');
+      if (privacy.deductions.length === 0) {
+        deductionList.innerHTML = `
+          <div class="no-deductions">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <div>Excellent! No privacy issues detected.</div>
+          </div>
+        `;
+      } else {
+        deductionList.innerHTML = privacy.deductions.map(d => `
+          <div class="deduction-item">
+            <div class="deduction-points">-${d.points} pts</div>
+            <div class="deduction-content">
+              <div class="deduction-factor">${d.name}</div>
+              <div class="deduction-tip">${d.tip}</div>
+              <div class="deduction-action">${d.action}</div>
+            </div>
+          </div>
+        `).join('');
+      }
 
       // Build sections
       const sections = [];
